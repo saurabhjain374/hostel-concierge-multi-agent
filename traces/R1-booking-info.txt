@@ -1,0 +1,71 @@
+
+R1 - BOOKING INFORMATION RETRIEVAL
+==================================
+
+Objective:
+Verify that the Hostel Concierge Orchestrator routes a guest's
+booking-related query to the Booking Specialist and retrieves
+the guest's checkout date and room number.
+
+Guest ID: G001
+Guest Name: Rahul
+
+Test Prompt:
+"When is my checkout, and which room am I in?"
+
+Expected Result:
+- Booking Specialist retrieves the guest's booking details.
+- Room number and checkout date are returned correctly.
+- Kitchen Specialist is not invoked.
+
+Execution Output:
+-----------------
+
+Discovered MCP tools:
+- get_guest_booking
+- request_checkout
+- get_menu
+- request_food_order
+
+Booking Specialist tools:
+- get_my_booking
+- request_my_checkout
+
+Kitchen Specialist tools:
+- get_kitchen_menu
+- request_my_food_order
+
+PASS: Booking Specialist created
+PASS: Kitchen Specialist created
+
+GUEST: When is my checkout, and which room am I in?
+
+========== EXECUTION TRACE ==========
+
+MESSAGE 1
+TYPE: dict
+CONTENT: When is my checkout, and which room am I in?
+
+MESSAGE 2
+TYPE: AIMessage
+CONTENT: BOOKING INFORMATION:
+
+Guest: Rahul
+Room: 101
+Check-in date: 2026-11-24
+Checkout date: 2026-11-27
+Booking status: checked_in
+
+========== FINAL RESPONSE ==========
+BOOKING INFORMATION:
+
+Guest: Rahul
+Room: 101
+Check-in date: 2026-11-24
+Checkout date: 2026-11-27
+Booking status: checked_in
+
+Verification:
+PASS - Booking information retrieved successfully.
+PASS - Correct room number and checkout date returned.
+PASS - No Kitchen Specialist response in the execution trace.

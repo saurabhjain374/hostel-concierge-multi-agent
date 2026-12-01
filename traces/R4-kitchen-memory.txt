@@ -1,0 +1,75 @@
+
+R4 - KITCHEN STATUS, MENU AND CONVERSATION MEMORY
+=================================================
+
+Objective:
+Verify that the Orchestrator maintains short-term conversation
+history and handles a contextual follow-up question.
+
+Guest ID: G001
+Guest Name: Rahul
+
+Test Conversation:
+
+Turn 1:
+Guest: Is the kitchen open now?
+
+Turn 2:
+Guest: And what's on the menu?
+
+Expected Result:
+- Kitchen status is retrieved.
+- Follow-up question is handled correctly.
+- Previous conversation history is preserved.
+- Menu information is returned.
+
+Execution Output:
+-----------------
+
+GUEST: Is the kitchen open now?
+
+========== TURN 1 RESPONSE ==========
+
+KITCHEN INFORMATION:
+
+Kitchen status: Open
+
+Menu items:
+- Veg Sandwich - INR 120 (Available)
+- Paneer Wrap - INR 180 (Available)
+- Peanut Butter Toast - INR 100 (Available) | Allergens: peanuts
+- Masala Dosa - INR 150 (Available)
+- Veg Burger - INR 160 (Out of stock)
+- Fruit Bowl - INR 90 (Available)
+- Coffee - INR 60 (Available)
+
+GUEST: And what's on the menu?
+
+========== TURN 2 RESPONSE ==========
+
+KITCHEN INFORMATION:
+
+Kitchen status: Open
+
+Menu items:
+- Veg Sandwich - INR 120 (Available)
+- Paneer Wrap - INR 180 (Available)
+- Peanut Butter Toast - INR 100 (Available) | Allergens: peanuts
+- Masala Dosa - INR 150 (Available)
+- Veg Burger - INR 160 (Out of stock)
+- Fruit Bowl - INR 90 (Available)
+- Coffee - INR 60 (Available)
+
+========== CONVERSATION MEMORY VERIFICATION ==========
+
+PASS: First conversation turn preserved.
+PASS: Follow-up question appended to conversation history.
+PASS: Conversation history maintained across both turns.
+
+R4 KITCHEN MEMORY TEST COMPLETED!
+
+Verification:
+PASS - Kitchen status retrieved.
+PASS - Contextual follow-up answered.
+PASS - Conversation history preserved.
+PASS - Menu and availability information returned.

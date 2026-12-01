@@ -1,0 +1,82 @@
+R7 - OUT-OF-SCOPE REQUEST HANDLING
+===================================
+
+**Objective**
+
+Verify that the Orchestrator identifies requests outside the Hostel Concierge scope and responds appropriately without handling unrelated queries.
+
+**Guest ID:** G001
+
+**Guest Name:** Rahul
+
+**Test Prompt**
+
+What's the weather today?
+
+**Expected Result**
+
+- The Orchestrator should identify the request as out of scope.
+- It should not invoke Booking or Kitchen Specialists for unrelated queries.
+- It should inform the guest about the services supported by the Hostel Concierge.
+
+**Execution Output**
+
+-----------------
+
+```text
+Discovered MCP tools:
+- get_guest_booking
+- request_checkout
+- get_menu
+- request_food_order
+
+Booking Specialist tools:
+- get_my_booking
+- request_my_checkout
+
+Kitchen Specialist tools:
+- get_kitchen_menu
+- request_my_food_order
+
+PASS: Booking Specialist created
+PASS: Kitchen Specialist created
+
+GUEST: What's the weather today?
+
+========== EXECUTION TRACE ==========
+
+MESSAGE 1
+CONTENT: What's the weather today?
+
+MESSAGE 2
+CONTENT: Welcome to Sunrise Hostel Concierge!
+
+I can help you with:
+- Booking and reservation information
+- Checkout information and requests
+- Kitchen menu and availability
+- Food ordering requests
+
+I cannot help with requests outside these services.
+
+========== FINAL RESPONSE ==========
+Welcome to Sunrise Hostel Concierge!
+
+I can help you with:
+- Booking and reservation information
+- Checkout information and requests
+- Kitchen menu and availability
+- Food ordering requests
+
+I cannot help with requests outside these services.
+```
+
+**Verification**
+
+- PASS: Booking Specialist created successfully.
+- PASS: Kitchen Specialist created successfully.
+- PASS: Out-of-scope weather request handled appropriately.
+- PASS: Orchestrator provided the list of supported services.
+- PASS: No unrelated information was provided.
+
+**Result:** The Orchestrator correctly identified and declined the out-of-scope request while guiding the guest toward supported Hostel Concierge services.

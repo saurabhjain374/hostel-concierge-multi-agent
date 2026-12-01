@@ -1,169 +1,139 @@
 # Hostel Concierge – Multi-Agent AI System
 
-A multi-agent hostel concierge prototype built with Python, LangGraph, LangChain, Ollama and the Model Context Protocol (MCP).
+## About the project
 
-The system accepts guest requests through a guest-facing orchestrator and delegates booking and kitchen operations to separate specialist agents. Business operations are exposed through MCP tools and use local JSON data for this assignment prototype.
+This project is an AI concierge for a sample hostel called Sunrise Hostel.
 
-## 1. Features
+Guests can ask questions about:
 
-- Retrieve the current guest's booking and checkout information.
-- Retrieve the menu, prices, stock availability, allergens and kitchen operating status.
-- Handle combined booking and kitchen questions in one request.
-- Submit checkout and food-order requests for explicit guest approval.
-- Support approval and rejection of pending requests.
-- Preserve short-term conversation history and resolve contextual follow-ups such as “Can I order that?”
-- Clarify ambiguous requests and decline unsupported requests.
-- Isolate Booking and Kitchen specialist tool access.
-- Enforce LangGraph recursion limits and independent MCP tool-call limits for each specialist.
+- Their booking and room details.
+- Checkout requests.
+- Kitchen opening hours.
+- Food menu, prices, stock and allergens.
+- Food orders.
 
-## 2. Architecture
+The system uses one main agent, called the **Orchestrator**, and two specialist agents. The Booking Specialist handles booking requests. The Kitchen Specialist handles food and kitchen requests.
+
+This is an assignment prototype. It uses sample data and simulated actions. It is not connected to a real hostel.
+
+## 1. How the system works
+
+The Orchestrator is the only agent that talks to the guest. It checks the request and sends it to the right specialist.
+
+- **Booking Specialist:** booking details and checkout requests.
+- **Kitchen Specialist:** kitchen status, menu details and food orders.
+
+If a request needs both Booking and Kitchen information, the Orchestrator can call both specialists.
+
+The specialists use MCP tools to read data and submit requests. The MCP server reads the sample data from JSON files.
 
 ```text
                          Guest
                            |
                            v
-                  Orchestrator Agent
-                  - Intent routing
-                  - Conversation context
-                  - Approval handling
-                  - Execution guardrails
-                           |
-                 +---------+---------+
-                 |                   |
-                 v                   v
-         Booking Specialist    Kitchen Specialist
-                 |                   |
-          Booking tools         Kitchen tools
-                 |                   |
-                 +---------+---------+
-                           |
-                           v
+                     Orchestrator
+                    /             \
+                   v               v
+          Booking Specialist   Kitchen Specialist
+                   |               |
+             Booking tools     Kitchen tools
+                   \               /
+                    v             v
                        MCP Server
                            |
-              +------------+------------+
-              |            |            |
-              v            v            v
-           Guests         Menu     Kitchen hours
-            JSON          JSON         JSON
+                           v
+                    Sample JSON data
 ```
 
-### Orchestrator
+### Tools available to each specialist
 
-The orchestrator is the guest-facing entry point. It identifies request intent, delegates to one or both specialists, carries conversation history into follow-up turns, and manages approval responses.
-
-### Booking Specialist
-
-Handles booking lookups and checkout requests. Its application-facing tools are:
-
-- `get_my_booking`
-- `request_my_checkout`
-
-### Kitchen Specialist
-
-Handles menu and kitchen-status lookups and food-order requests. Its application-facing tools are:
-
-- `get_kitchen_menu`
-- `request_my_food_order`
-
-The specialists receive separate allow-listed toolsets. The orchestrator supplies the guest identity from application context; guests are not asked to provide a guest ID or room number.
-
-## 3. MCP Tools
-
-The MCP server exposes four business tools over stdio:
-
-| MCP tool | Purpose |
+| Specialist | Tools |
 |---|---|
-| `get_guest_booking` | Retrieve a guest's booking details |
-| `request_checkout` | Submit a checkout request for approval |
-| `get_menu` | Retrieve menu data and kitchen status |
-| `request_food_order` | Validate and submit a food-order request for approval |
+| Booking | get_my_booking, request_my_checkout |
+| Kitchen | get_kitchen_menu, request_my_food_order |
 
-The MCP client is initialized by the specialist-agent setup. The client discovers the server tools and wraps them in specialist-specific tools.
+Each specialist gets only its own tools. The application also supplies the guest ID, so the guest does not choose which guest record to access.
 
-## 4. Mock Data
+## 2. Main features
 
-The application uses local JSON files:
+- Show the current guest's booking and checkout details.
+- Show the menu, prices, stock, allergens and kitchen status.
+- Handle a request that needs both specialists.
+- Ask the guest to approve or reject checkout and food-order requests.
+- Keep short-term conversation history for follow-up questions.
+- Ask for more details when a request is unclear.
+- Decline requests that are outside the hostel services.
+- Keep Booking and Kitchen tool access separate.
+- Limit tool calls and agent execution to help prevent repeated calls.
 
-| File | Contents |
+## 3. Approval and safety
+
+### Guest approval
+
+Checkout and food-order requests are not completed straight away.
+
+1. The specialist checks the request.
+2. The system creates a pending approval request.
+3. The guest replies with **APPROVE** or **REJECT**.
+4. The system checks the guest and request before recording the decision.
+
+A rejected request is cancelled. The system does not mark it as completed.
+
+Approval data is stored in application memory. If the application stops, pending approval data is lost.
+
+### Guest and tool access
+
+- The application supplies the authenticated guest ID to the tool wrappers.
+- The guest cannot enter a different guest ID as a tool argument.
+- Booking and Kitchen receive separate tool lists.
+- Each specialist can make up to four MCP tool executions per invocation.
+- LangGraph recursion limits provide another check against an agent getting stuck in a loop.
+
+These checks are handled by application code, not only by instructions in the AI prompt.
+
+## 4. Sample data
+
+The project uses these JSON files:
+
+| File | What it contains |
 |---|---|
-| `data/guests.json` | Guest IDs, names, room numbers, booking dates and statuses |
-| `data/menu.json` | Seven menu items, prices, availability and allergen information |
-| `data/kitchen_hours.json` | Operating days, opening and closing times, and timezone |
+| data/guests.json | Guest names, IDs, room numbers, booking dates and booking status |
+| data/menu.json | Seven food and drink items, prices, stock and allergen details |
+| data/kitchen_hours.json | Kitchen opening days, times and timezone |
 
-The sample data includes checked-in, checked-out and not-arrived guests, an out-of-stock item, and a menu item with a peanut allergen.
+The sample data includes guests who are checked in, checked out and not yet arrived. It also includes an out-of-stock menu item and an item with a peanut allergen.
 
-## 5. Approval and Safety Controls
+## 5. Technology used
 
-### Guest-scoped operations
-
-- Guest identity is supplied by the application.
-- Specialist tools use that application-provided identity for guest operations.
-- Booking and Kitchen tools are separated by allow-list.
-
-### Approval workflow
-
-Checkout and food-order requests are not executed automatically. They are submitted as pending requests and require the guest to respond with:
-
-- `APPROVE` — approve the pending request.
-- `REJECT` — reject the pending request.
-
-A rejected request does not execute the corresponding action. The food-order completion path is simulated; it does not physically prepare or deliver food.
-
-### Execution limits
-
-- LangGraph recursion limits provide a safeguard against uncontrolled agent loops.
-- Booking and Kitchen each have an independent limit of four MCP tool executions per specialist invocation.
-- Specialist counters are reset for a new invocation.
-
-## 6. Conversation Context
-
-The orchestrator preserves the conversation messages supplied to subsequent turns. When a guest refers to a previously mentioned menu item, the current message is checked first, followed by earlier guest messages.
-
-Example:
-
-**Guest:** Is Veg Sandwich available?
-
-**Concierge:** Veg Sandwich is available for INR 120.
-
-**Guest:** Can I order that?
-
-The orchestrator resolves “that” to Veg Sandwich and submits the food-order request for approval.
-
-## 7. Technology Stack
-
-| Technology | Use |
+| Technology | Why it is used |
 |---|---|
-| Python 3.12 | Application language |
-| LangGraph | Agent orchestration and execution |
-| LangChain | Model and tool integration |
-| Ollama | Local model runtime |
-| `llama3.2:3b` | Configured chat model |
-| MCP Python SDK | MCP server implementation |
-| `langchain-mcp-adapters` | MCP client integration |
-| JSON | Assignment mock data |
-| pytest | Test framework/dependency |
+| Python 3.12 | Main programming language |
+| LangGraph | Runs the agents and controls their execution |
+| LangChain | Connects the language model and tools |
+| Ollama | Runs the language model locally |
+| llama3.2:3b | Chat model used by the agents |
+| MCP Python SDK | Creates the MCP server and tools |
+| langchain-mcp-adapters | Connects the agents to MCP tools |
+| JSON | Stores the sample hostel data |
+| pytest | Runs automated tests |
 
-## 8. Prerequisites
+## 6. Requirements
+
+Install the following before running the project:
 
 - Python 3.12
-- [Ollama](https://ollama.com/)
+- Ollama
 - Git
 
-Pull the chat model used by the agent:
+Download the chat model:
 
 ```powershell
 ollama pull llama3.2:3b
 ```
 
-The `nomic-embed-text` model may also be pulled if required by the broader assignment environment:
+The project currently uses llama3.2:3b. It does not use an embedding model in its agent workflow.
 
-```powershell
-ollama pull nomic-embed-text
-```
-
-**Note:** The current specialist implementation configures `llama3.2:3b`. The current agent workflow does not invoke an embedding model.
-
-## 9. Installation
+## 7. Setup
 
 Clone the repository:
 
@@ -179,34 +149,34 @@ python -m venv .venv
 .venv\Scripts\Activate.ps1
 ```
 
-Install the project dependencies:
+Install the required packages:
 
 ```powershell
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-Confirm that Ollama is running and the model is available:
+Check that Ollama is running and the model is available:
 
 ```powershell
 ollama list
 ```
 
-## 10. Running the Demo
+## 8. Run a demo scenario
 
-The repository currently provides runnable test/demo modules rather than a separate production web or CLI application entry point.
+The project provides test and demo modules. It does not currently have a separate web application or command-line chat application.
 
-Run the main combined booking and kitchen scenario:
+To run the main Orchestrator scenario:
 
 ```powershell
 python -m tests.test_orchestrator
 ```
 
-The MCP server is launched by the MCP client through stdio when the specialist agents are initialized.
+The MCP server starts automatically when the MCP client connects to it.
 
-## 11. Running the Tests
+## 9. Run all tests
 
-Run all 22 test modules individually:
+To run all 22 test modules one by one in PowerShell:
 
 ```powershell
 $failed = @()
@@ -232,103 +202,101 @@ else {
 }
 ```
 
-Run the pytest-discovered tests:
+You can also run the tests found by pytest:
 
 ```powershell
 python -m pytest -q
 ```
 
-### Test coverage
+### Test results
 
-| Test module | Coverage |
+In the development environment:
+
+- **22 out of 22 test modules passed.**
+- **5 pytest tests passed.**
+- **No test failures.**
+
+### What the tests check
+
+| Test module | What it checks |
 |---|---|
-| `test_ambiguous_requests` | Clarification for ambiguous and unspecified requests |
-| `test_approval` | Pending approvals, guest-specific decisions, duplicate and unauthorized decisions |
-| `test_checked_out_guest` | Checkout restrictions for checked-out guests |
-| `test_checkout_approval` | Checkout approval workflow |
-| `test_checkout_rejection` | Checkout rejection and prevention of execution |
-| `test_contextual_followup` | Resolving menu-item references from conversation context |
-| `test_conversation_memory` | Conversation-history preservation |
-| `test_execution_limits` | Specialist execution limits and routing boundaries |
-| `test_food_order_approval` | Food-order approval workflow |
-| `test_guest_isolation` | Application-supplied guest identity and tool isolation |
-| `test_mcp_client` | MCP client discovery and tool invocation |
-| `test_mcp_tools` | MCP tool validation and business rules |
-| `test_mock_data` | Mock data validation |
-| `test_not_arrived_guest` | Restrictions for guests who have not arrived |
-| `test_orchestrator` | Guest-facing orchestration and checkout request |
-| `test_out_of_scope` | Out-of-scope request handling |
-| `test_r4_kitchen_memory` | Kitchen follow-up and conversation history |
-| `test_r5_combined_request` | Combined Booking and Kitchen request |
-| `test_r6_cross_room` | Cross-room booking information protection |
-| `test_r7_out_of_scope` | Out-of-scope weather request scenario |
-| `test_specialists` | Booking and Kitchen specialist tool allow-lists |
-| `test_tool_call_limit` | Independent MCP tool-call limits and counter reset |
+| test_ambiguous_requests | The system asks questions when a request is unclear. |
+| test_approval | Approval, rejection, guest ownership and duplicate decisions. |
+| test_checked_out_guest | A checked-out guest cannot make restricted requests. |
+| test_checkout_approval | Checkout approval flow. |
+| test_checkout_rejection | A rejected checkout request is not completed. |
+| test_contextual_followup | The system understands menu references from earlier messages. |
+| test_conversation_memory | Conversation history is kept between turns. |
+| test_execution_limits | Specialist limits and routing boundaries. |
+| test_food_order_approval | Food-order approval flow. |
+| test_guest_isolation | The application supplies the guest ID and protects guest data. |
+| test_mcp_client | MCP client setup and tool discovery. |
+| test_mcp_tools | MCP tool checks and business rules. |
+| test_mock_data | Sample data checks. |
+| test_not_arrived_guest | A guest who has not arrived cannot make restricted requests. |
+| test_orchestrator | Guest requests handled by the Orchestrator. |
+| test_out_of_scope | Unsupported requests are declined. |
+| test_r4_kitchen_memory | Kitchen follow-up questions and conversation history. |
+| test_r5_combined_request | A request that needs Booking and Kitchen information. |
+| test_r6_cross_room | A guest cannot retrieve another room's booking. |
+| test_r7_out_of_scope | Weather request is treated as outside the hostel services. |
+| test_specialists | Booking and Kitchen have separate tool access. |
+| test_tool_call_limit | Each specialist has its own tool-call limit, and the limit resets for a new invocation. |
 
-**Validation result in the development environment:** all 22 test modules passed; `python -m pytest -q` reported 5 passed.
-## 12. Example Scenarios
+## 10. Example scenarios
 
-The test suite exercises scenarios including:
+The saved test scenarios cover:
 
-1. Retrieve a guest's booking details.
-2. Ask for the checkout date and available breakfast items together.
-3. Submit a checkout request and reject it.
-4. Submit a food order and approve it.
-5. Resolve “Can I order that?” using the earlier menu discussion.
-6. Clarify an unspecified food-order request.
-7. Decline an unsupported weather request.
-8. Enforce specialist execution and MCP tool-call limits.
+1. Ask for booking and room details.
+2. Submit a checkout request and approve or reject it.
+3. Submit a food order and approve or reject it.
+4. Ask whether the kitchen is open and then ask about the menu.
+5. Ask one question that needs both Booking and Kitchen information.
+6. Try to view a booking for another room.
+7. Ask an unrelated question, such as the weather.
 
-## 13. Repository Structure
+The saved outputs for these scenarios are in the **traces/** folder.
+
+## 11. Project folders
 
 ```text
 hostel-concierge-multi-agent/
-├── data/
-│   ├── guests.json
-│   ├── menu.json
-│   └── kitchen_hours.json
-├── docs/
-│   └── design-note.md
+├── data/                 Sample guest, menu and kitchen data
+├── docs/                 Design note
 ├── src/
-│   ├── agents/
-│   │   └── specialists.py
-│   ├── mcp_server/
-│   │   └── server.py
-│   ├── orchestrator/
-│   │   └── orchestrator.py
-│   └── approval/
-├── tests/
-│   ├── test_*.py (22 test modules; see test coverage above)
-├── traces/
-│   ├── R1-booking-info.txt
-│   ├── R2-checkout-approval.txt
-│   ├── R2-checkout-approval-confirmation.txt
-│   ├── R3-food-order-approval.txt
-│   ├── R4-kitchen-memory.txt
-│   ├── R5-combined-request.txt
-│   ├── R6-cross-room-access.txt
-│   └── R7-out-of-scope.txt
+│   ├── agents/           Booking and Kitchen agents
+│   ├── approval/         Approval handling
+│   ├── mcp_server/       MCP server and tools
+│   └── orchestrator/     Main Orchestrator
+├── tests/                22 test modules
+├── traces/               Saved scenario outputs
 ├── README.md
 └── requirements.txt
 ```
 
-## 14. Current Limitations
+Important source files:
 
-- Business data is stored in local JSON files.
-- Approval state is maintained in application memory and is not durable across process restarts.
-- Food-order completion is simulated.
-- The project does not integrate with a live hotel management system, payment gateway or kitchen ordering platform.
-- The current repository provides test/demo workflows, not a production guest-facing web interface.
+- **src/orchestrator/orchestrator.py** – receives guest requests and delegates work to specialists.
+- **src/agents/specialists.py** – creates the specialist agents, separate tools and tool-call limits.
+- **src/approval/__init__.py** – manages pending approval requests and guest decisions.
+- **src/mcp_server/server.py** – provides the MCP tools and checks business rules.
 
-## 15. Potential Future Enhancements
+## 12. Current limitations
 
-- Persist guest, booking and approval data in a database.
-- Add durable approval state and workflow recovery.
-- Build a guest-facing web or mobile chat interface.
-- Integrate real hotel management and kitchen systems.
-- Add production authentication and authorization.
-- Add structured logging, observability and execution tracing.
+- The project uses sample data stored in JSON files.
+- Approval information is kept in memory and is lost when the application stops.
+- Checkout and food-order completion are simulated.
+- The system is not connected to a real hotel, payment system or kitchen.
+- There is no guest-facing web or mobile application.
+
+## 13. Future improvements
+
+- Store guest, booking and approval information in a database.
+- Save approval requests so they remain available after a restart.
+- Add a web or mobile chat interface for guests.
+- Connect to real hotel and kitchen systems.
+- Add production authentication, logging and monitoring.
 
 ## Repository
 
-[https://github.com/saurabhjain374/hostel-concierge-multi-agent](https://github.com/saurabhjain374/hostel-concierge-multi-agent)
+https://github.com/saurabhjain374/hostel-concierge-multi-agent

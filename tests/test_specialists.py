@@ -14,7 +14,7 @@ def main():
         "request_food_order": None,
     }
 
-    booking_tools, kitchen_tools = create_specialist_toolsets(
+    booking_tools, kitchen_tools, _, _ = create_specialist_toolsets(
         guest_id,
         dummy_tool_map
     )

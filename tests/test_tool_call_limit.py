@@ -39,6 +39,26 @@ async def main():
     }
 
     # -------------------------------------------------
+    # Verify specialist tool isolation
+    # -------------------------------------------------
+
+    assert set(booking_tool_map.keys()) == {
+        "get_my_booking",
+        "request_my_checkout",
+    }
+
+    assert set(kitchen_tool_map.keys()) == {
+        "get_kitchen_menu",
+        "request_my_food_order",
+    }
+
+    assert set(booking_tool_map.keys()).isdisjoint(
+        set(kitchen_tool_map.keys())
+    )
+
+    print("PASS: Booking and Kitchen have strictly isolated tool access.")
+
+    # -------------------------------------------------
     # Test Booking Specialist limit
     # -------------------------------------------------
 

@@ -48,7 +48,7 @@ async def main():
     # Application authenticates Rahul as G001.
     authenticated_guest_id = "G001"
 
-    booking_tools, kitchen_tools = create_specialist_toolsets(
+    booking_tools, kitchen_tools, _, _ = create_specialist_toolsets(
         authenticated_guest_id,
         tool_map
     )

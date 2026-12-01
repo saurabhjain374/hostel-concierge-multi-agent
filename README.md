@@ -206,34 +206,66 @@ The MCP server is launched by the MCP client through stdio when the specialist a
 
 ## 11. Running the Tests
 
-Run the complete set of test modules:
+Run all 22 test modules individually:
 
 ```powershell
-python -m tests.test_orchestrator
-python -m tests.test_checkout_rejection
-python -m tests.test_food_order_approval
-python -m tests.test_execution_limits
-python -m tests.test_tool_call_limit
-python -m tests.test_conversation_memory
-python -m tests.test_ambiguous_requests
-python -m tests.test_out_of_scope
-python -m tests.test_contextual_followup
+$failed = @()
+
+Get-ChildItem .\tests -Filter "test_*.py" | ForEach-Object {
+    Write-Host "`n========================================" -ForegroundColor Cyan
+    Write-Host "Running $($_.Name)" -ForegroundColor Yellow
+    Write-Host "========================================"
+
+    python -m tests.$($_.BaseName)
+
+    if ($LASTEXITCODE -ne 0) {
+        $failed += $_.Name
+    }
+}
+
+if ($failed.Count -eq 0) {
+    Write-Host "ALL TEST MODULES PASSED!" -ForegroundColor Green
+}
+else {
+    Write-Host "FAILED TEST MODULES:" -ForegroundColor Red
+    $failed
+}
+```
+
+Run the pytest-discovered tests:
+
+```powershell
+python -m pytest -q
 ```
 
 ### Test coverage
 
 | Test module | Coverage |
 |---|---|
-| `test_orchestrator` | Booking and kitchen coordination in a combined request |
+| `test_ambiguous_requests` | Clarification for ambiguous and unspecified requests |
+| `test_approval` | Pending approvals, guest-specific decisions, duplicate and unauthorized decisions |
+| `test_checked_out_guest` | Checkout restrictions for checked-out guests |
+| `test_checkout_approval` | Checkout approval workflow |
 | `test_checkout_rejection` | Checkout rejection and prevention of execution |
-| `test_food_order_approval` | Food-order approval flow |
-| `test_execution_limits` | Specialist execution/recursion limits |
-| `test_tool_call_limit` | Independent MCP tool-call limits |
+| `test_contextual_followup` | Resolving menu-item references from conversation context |
 | `test_conversation_memory` | Conversation-history preservation |
-| `test_ambiguous_requests` | Clarification of ambiguous requests |
-| `test_out_of_scope` | Declining unsupported requests |
-| `test_contextual_followup` | Resolving a food item from previous guest messages |
+| `test_execution_limits` | Specialist execution limits and routing boundaries |
+| `test_food_order_approval` | Food-order approval workflow |
+| `test_guest_isolation` | Application-supplied guest identity and tool isolation |
+| `test_mcp_client` | MCP client discovery and tool invocation |
+| `test_mcp_tools` | MCP tool validation and business rules |
+| `test_mock_data` | Mock data validation |
+| `test_not_arrived_guest` | Restrictions for guests who have not arrived |
+| `test_orchestrator` | Guest-facing orchestration and checkout request |
+| `test_out_of_scope` | Out-of-scope request handling |
+| `test_r4_kitchen_memory` | Kitchen follow-up and conversation history |
+| `test_r5_combined_request` | Combined Booking and Kitchen request |
+| `test_r6_cross_room` | Cross-room booking information protection |
+| `test_r7_out_of_scope` | Out-of-scope weather request scenario |
+| `test_specialists` | Booking and Kitchen specialist tool allow-lists |
+| `test_tool_call_limit` | Independent MCP tool-call limits and counter reset |
 
+**Validation result in the development environment:** all 22 test modules passed; `python -m pytest -q` reported 5 passed.
 ## 12. Example Scenarios
 
 The test suite exercises scenarios including:
@@ -249,31 +281,34 @@ The test suite exercises scenarios including:
 
 ## 13. Repository Structure
 
-The main project areas are:
-
 ```text
 hostel-concierge-multi-agent/
 ├── data/
 │   ├── guests.json
 │   ├── menu.json
 │   └── kitchen_hours.json
+├── docs/
+│   └── design-note.md
 ├── src/
 │   ├── agents/
 │   │   └── specialists.py
 │   ├── mcp_server/
 │   │   └── server.py
-│   └── orchestrator/
-│       └── orchestrator.py
+│   ├── orchestrator/
+│   │   └── orchestrator.py
+│   └── approval/
 ├── tests/
-│   ├── test_orchestrator.py
-│   ├── test_checkout_rejection.py
-│   ├── test_food_order_approval.py
-│   ├── test_execution_limits.py
-│   ├── test_tool_call_limit.py
-│   ├── test_conversation_memory.py
-│   ├── test_ambiguous_requests.py
-│   ├── test_out_of_scope.py
-│   └── test_contextual_followup.py
+│   ├── test_*.py (22 test modules; see test coverage above)
+├── traces/
+│   ├── R1-booking-info.txt
+│   ├── R2-checkout-approval.txt
+│   ├── R2-checkout-approval-confirmation.txt
+│   ├── R3-food-order-approval.txt
+│   ├── R4-kitchen-memory.txt
+│   ├── R5-combined-request.txt
+│   ├── R6-cross-room-access.txt
+│   └── R7-out-of-scope.txt
+├── README.md
 └── requirements.txt
 ```
 

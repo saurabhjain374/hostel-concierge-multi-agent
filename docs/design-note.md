@@ -65,4 +65,12 @@ Guest records, menu items and kitchen hours are stored in JSON files. Approval s
 
 ## Verification
 
-The test suite covers combined specialist routing, checkout rejection, food-order approval, specialist execution limits, MCP tool-call limits, conversation-history preservation, ambiguous requests, out-of-scope requests and contextual menu follow-ups. All nine test modules passed in the development environment at the time of the assignment documentation.
+The repository includes 22 runnable test modules covering specialist routing and tool isolation, MCP integration, guest isolation, booking-status restrictions, approval and rejection workflows, execution limits, conversation memory, contextual follow-ups, ambiguous requests, combined Booking/Kitchen requests, cross-room access protection and out-of-scope handling.
+
+Validation performed in the development environment:
+
+- **22/22 test modules passed** when executed individually with `python -m tests.<module>`.
+- **5 pytest-discovered tests passed** with `python -m pytest -q`.
+- **Failed tests: 0**.
+
+Scenario-specific execution evidence for R1–R7 is stored in the `traces/` directory. R2 includes a separate approval-confirmation trace. The R5 trace demonstrates combined specialist retrieval, but does not verify a scheduled 7 AM checkout or breakfast preparation. The R6 trace shows that only the authenticated guest's own booking was returned; it does not display an explicit access-denied message.

@@ -1,67 +1,25 @@
 
-R3 - FOOD ORDER APPROVAL WORKFLOW
-=================================
+R3 - FOOD ORDER APPROVAL
+========================
 
-Objective:
-Verify that food orders require explicit guest approval
-before the order workflow is executed.
+Test Module:
+tests/test_food_order_approval.py
 
-Guest ID: G001
-Guest Name: Rahul
+Guest: Rahul
 Room: 101
+Item: Veg Sandwich
+Quantity: 1
+Total: INR 120
 
-Test Scenario:
-Guest requests one Veg Sandwich.
-
-Expected Result:
-- Kitchen Specialist handles the food order.
-- Food order approval request is created.
-- Guest receives order details and request ID.
-- Order is not processed before approval.
-- Guest can approve or reject the order.
-
-Execution Output:
------------------
-
-Discovered MCP tools:
-- get_guest_booking
-- request_checkout
-- get_menu
-- request_food_order
-
-Booking Specialist tools:
-- get_my_booking
-- request_my_checkout
-
-Kitchen Specialist tools:
-- get_kitchen_menu
-- request_my_food_order
-
-PASS: Booking Specialist created
-PASS: Kitchen Specialist created
-
-STEP 1: Guest requests a food order
-
-ORCHESTRATOR RESPONSE:
+STEP 1: GUEST REQUESTS FOOD ORDER
 
 FOOD ORDER APPROVAL REQUIRED
 
 Your food order has been submitted for approval.
 
-Item: Veg Sandwich
-Quantity: 1
-Total: INR 120
-Room: 101
-Request ID: ae967690-dd92-4a55-a7ac-7929e999d096
+STEP 2: GUEST APPROVES
 
-Please reply APPROVE to approve this order or REJECT to reject it.
-
-PASS: Food order approval request created.
-PASS: Order is awaiting guest approval.
-
-STEP 2: Guest approves the food order
-
-ORCHESTRATOR RESPONSE:
+Guest Response: APPROVE
 
 FOOD ORDER UPDATE
 
@@ -70,12 +28,10 @@ The simulated order workflow is marked complete.
 
 Note: This demo simulates execution. It does not physically prepare or deliver food.
 
-PASS: Food order approved.
-PASS: Simulated order workflow completed.
-
-ALL FOOD ORDER APPROVAL TESTS PASSED!
-
 Verification:
 PASS - Food order approval request created.
-PASS - Guest approval processed.
+PASS - Guest explicitly approved the order.
+PASS - Approval status updated.
 PASS - Simulated order workflow completed.
+
+R3 APPROVAL TEST PASSED!

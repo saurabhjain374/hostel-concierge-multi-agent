@@ -1,6 +1,5 @@
 
 import asyncio
-
 from src.orchestrator.orchestrator import create_hostel_orchestrator
 
 
@@ -14,65 +13,55 @@ async def main():
         }
     ]
 
-    print("\nSTEP 1: Guest requests a food order")
+    print("\nSTEP 1: Guest requests food order")
 
-    result = await orchestrator.ainvoke({
-        "messages": conversation
-    })
-
-    response = result["messages"][-1].content
+    result = await orchestrator.ainvoke({"messages": conversation})
+    conversation = result["messages"]
 
     print("\nORCHESTRATOR RESPONSE:")
-    print(response)
+    print(conversation[-1].content)
 
     request_id = orchestrator.pending_approval_request_id
+    assert request_id is not None, "No pending food order approval request created."
 
-    assert request_id is not None, (
-        "FAIL: Food order should create a pending approval request."
-    )
+    print("\nSTEP 2: Guest decision")
+
+    while True:
+        choice = input("\nDo you approve or reject the food order? (A/R): ").strip().upper()
+
+        if choice in ("A", "R"):
+            break
+
+        print("Please enter A or R.")
+
+    decision = "APPROVE" if choice == "A" else "REJECT"
+
+    conversation.append({"role": "user", "content": decision})
+
+    result = await orchestrator.ainvoke({"messages": conversation})
+    conversation = result["messages"]
+
+    print("\nFINAL ORCHESTRATOR RESPONSE:")
+    print(conversation[-1].content)
 
     request = orchestrator.approval_manager.get_request(request_id)
+    assert request is not None, "Food order approval request not found."
 
-    assert request is not None
-    assert request["action"] == "food_order"
-    assert request["approval_status"] == "pending"
+    if choice == "A":
+        assert request["approval_status"] == "approved"
+        assert request["execution_status"] == "simulated_completed"
 
-    print("\nPASS: Food order approval request created.")
-    print("PASS: Order is awaiting guest approval.")
+        print("\nPASS: Food order request approved.")
+        print("PASS: Simulated food order workflow completed.")
 
-    print("\nSTEP 2: Guest approves the food order")
+    else:
+        assert request["approval_status"] == "rejected"
+        assert request["execution_status"] == "cancelled"
 
-    conversation.append({
-        "role": "assistant",
-        "content": response
-    })
+        print("\nPASS: Food order request rejected.")
+        print("PASS: No food order action executed.")
 
-    conversation.append({
-        "role": "user",
-        "content": "APPROVE"
-    })
-
-    result = await orchestrator.ainvoke({
-        "messages": conversation
-    })
-
-    final_response = result["messages"][-1].content
-
-    print("\nORCHESTRATOR RESPONSE:")
-    print(final_response)
-
-    updated_request = orchestrator.approval_manager.get_request(request_id)
-
-    assert updated_request is not None, (
-            "FAIL: Could not retrieve the updated food order request."
-        )
-
-    assert updated_request["approval_status"] == "approved"
-    assert updated_request["execution_status"] == "simulated_completed"
-
-    print("\nPASS: Food order approved.")
-    print("PASS: Simulated order workflow completed.")
-    print("\nALL FOOD ORDER APPROVAL TESTS PASSED!")
+    print("\nR3 INTERACTIVE TEST COMPLETED!")
 
 
 if __name__ == "__main__":

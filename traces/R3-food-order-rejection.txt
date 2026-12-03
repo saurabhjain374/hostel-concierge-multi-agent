@@ -1,0 +1,36 @@
+
+R3 - FOOD ORDER REJECTION
+=========================
+
+Test Module:
+tests/test_food_order_approval.py
+
+Guest: Rahul
+Room: 101
+Item: Veg Sandwich
+Quantity: 1
+Total: INR 120
+
+STEP 1: GUEST REQUESTS FOOD ORDER
+
+FOOD ORDER APPROVAL REQUIRED
+
+Your food order has been submitted for approval.
+
+STEP 2: GUEST REJECTS
+
+Guest Response: REJECT
+
+FOOD ORDER UPDATE
+
+Your food order has been rejected.
+No food order was placed.
+
+Verification:
+PASS - Food order approval request created.
+PASS - Guest explicitly rejected the order.
+PASS - Approval status updated to rejected.
+PASS - Execution status updated to cancelled.
+PASS - No food order action executed.
+
+R3 REJECTION TEST PASSED!

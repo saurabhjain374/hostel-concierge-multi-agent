@@ -9,7 +9,7 @@ async def main():
         guest_id="G001"
     )
 
-    question = "I want to check out. Please initiate my checkout."
+    question = "When is my checkout, and which room am I in?"
 
     print(f"\nGUEST: {question}")
 

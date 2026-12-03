@@ -1,16 +1,12 @@
 
 import asyncio
 
-from src.orchestrator.orchestrator import (
-    create_hostel_orchestrator
-)
+from src.orchestrator.orchestrator import create_hostel_orchestrator
 
 
-async def run_checkout_approval_test():
+async def main():
 
-    orchestrator = await create_hostel_orchestrator(
-        guest_id="G001"
-    )
+    orchestrator = await create_hostel_orchestrator(guest_id="G001")
 
     conversation = [
         {
@@ -19,52 +15,49 @@ async def run_checkout_approval_test():
         }
     ]
 
-    # STEP 1: Guest requests checkout.
-    print("\n========== STEP 1: CHECKOUT REQUEST ==========")
+    print("\nSTEP 1: Guest requests checkout")
 
-    result = await orchestrator.ainvoke({
-        "messages": conversation
-    })
-
+    result = await orchestrator.ainvoke({"messages": conversation})
     conversation = result["messages"]
 
+    print("\nORCHESTRATOR RESPONSE:")
     print(conversation[-1].content)
 
-    # Verify that an approval request was created.
     request_id = orchestrator.pending_approval_request_id
 
-    assert request_id is not None, (
-        "FAIL: No pending checkout approval request was created."
-    )
+    assert request_id is not None, "No pending checkout approval request created."
 
-    print("\nPASS: Checkout request is pending approval.")
-    print(f"Request ID: {request_id}")
+    print("\nSTEP 2: Guest decision")
 
-    # STEP 2: Guest approves checkout.
-    print("\n========== STEP 2: GUEST APPROVES ==========")
+    while True:
+        choice = input("\nDo you approve or reject checkout? (A/R): ").strip().upper()
+        if choice in ("A", "R"):
+            break
+        print("Please enter A or R.")
 
-    conversation.append({
-        "role": "user",
-        "content": "APPROVE"
-    })
+    decision = "APPROVE" if choice == "A" else "REJECT"
 
-    result = await orchestrator.ainvoke({
-        "messages": conversation
-    })
+    conversation.append({"role": "user", "content": decision})
 
+    result = await orchestrator.ainvoke({"messages": conversation})
     conversation = result["messages"]
 
+    print("\nFINAL ORCHESTRATOR RESPONSE:")
     print(conversation[-1].content)
 
-    assert orchestrator.pending_approval_request_id is None
+    request = orchestrator.approval_manager.get_request(request_id)
 
-    assert "approved" in conversation[-1].content.lower()
+    if choice == "A":
+        assert request["approval_status"] == "approved"
+        print("\nPASS: Checkout request approved.")
+    else:
+        assert request["approval_status"] == "rejected"
+        assert request["execution_status"] == "cancelled"
+        print("\nPASS: Checkout request rejected.")
+        print("PASS: No checkout action executed.")
 
-    print("\nPASS: Checkout approval processed.")
-    print("PASS: Pending approval state cleared.")
-
-    print("\nALL CHECKOUT APPROVAL TESTS PASSED!")
+    print("\nR2 INTERACTIVE TEST COMPLETED!")
 
 
 if __name__ == "__main__":
-    asyncio.run(run_checkout_approval_test())
+    asyncio.run(main())

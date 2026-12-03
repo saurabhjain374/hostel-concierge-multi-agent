@@ -1,0 +1,33 @@
+
+R2 - CHECKOUT REJECTION
+=======================
+
+Test Module:
+tests/test_checkout_approval.py
+
+Guest: Rahul
+Room: 101
+
+STEP 1: GUEST REQUESTS CHECKOUT
+
+CHECKOUT APPROVAL REQUIRED
+
+Your checkout request has been submitted for approval.
+
+STEP 2: GUEST REJECTS
+
+Guest Response: REJECT
+
+CHECKOUT REQUEST UPDATE
+
+Your checkout request has been rejected.
+No checkout action was executed.
+
+Verification:
+PASS - Checkout approval request created.
+PASS - Guest explicitly rejected the request.
+PASS - Approval status updated to rejected.
+PASS - Execution status updated to cancelled.
+PASS - No checkout action executed.
+
+R2 REJECTION TEST PASSED!

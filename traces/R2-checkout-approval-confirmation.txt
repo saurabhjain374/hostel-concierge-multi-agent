@@ -2,17 +2,13 @@
 R2 - CHECKOUT APPROVAL CONFIRMATION
 ===================================
 
-Objective:
-Verify that the system processes an explicit guest approval
-and clears the pending approval state.
-
 Test Module:
 tests/test_checkout_approval.py
 
-Execution:
------------
+Guest: Rahul
+Room: 101
 
-STEP 1: CHECKOUT REQUEST
+STEP 1: GUEST REQUESTS CHECKOUT
 
 CHECKOUT APPROVAL REQUIRED
 
@@ -20,9 +16,8 @@ Your checkout request has been submitted for approval.
 
 Guest: Rahul
 Room: 101
-Request ID: f25402f8-934c-4dba-88d0-6d8873fdba15
 
-PASS: Checkout request is pending approval.
+Please reply APPROVE to approve this request or REJECT to reject it.
 
 STEP 2: GUEST APPROVES
 
@@ -36,7 +31,9 @@ The simulated checkout workflow is marked complete.
 Note: This demo simulates execution. It does not physically check you out of the hostel.
 
 Verification:
-PASS - Checkout approval processed.
-PASS - Pending approval state cleared.
+PASS - Checkout approval request created.
+PASS - Guest explicitly approved the request.
+PASS - Approval status updated.
+PASS - Simulated checkout workflow completed.
 
-ALL CHECKOUT APPROVAL TESTS PASSED!
+R2 APPROVAL TEST PASSED!

@@ -1,0 +1,53 @@
+R1 - BOOKING INFORMATION RETRIEVAL
+==================================
+
+Objective:
+Verify that the Orchestrator routes a booking information query to
+the Booking Specialist and returns the authenticated guest's booking
+details.
+
+Guest ID: G001
+Guest Name: Rahul
+
+Test Module:
+tests/test_orchestrator.py
+
+Guest Prompt:
+"When is my checkout, and which room am I in?"
+
+Agent Routing:
+- Orchestrator detects a booking-related information request.
+- Booking Specialist retrieves the authenticated guest's booking
+  using get_my_booking.
+- Kitchen Specialist is not involved.
+
+Execution Output:
+-----------------
+
+GUEST: When is my checkout, and which room am I in?
+
+AGENT ROUTING:
+Booking Specialist: Retrieving booking information.
+
+========== FINAL RESPONSE ==========
+
+BOOKING INFORMATION:
+
+Guest: Rahul
+Room: 101
+Check-in date: 2026-12-01
+Checkout date: 2026-12-04
+Booking status: checked_in
+
+Verification:
+PASS - Booking Specialist handled the request.
+PASS - Booking information retrieved successfully.
+PASS - Correct guest details returned.
+PASS - Correct room number returned (101).
+PASS - Correct checkout date returned (2026-12-04).
+PASS - No checkout approval request created.
+
+Conclusion:
+R1 passed. The Booking Specialist retrieved and returned the
+authenticated guest's booking information without initiating
+a checkout action.

@@ -282,13 +282,7 @@ Important source files:
 - Checkout and food-order completion are simulated.
 - The system is not connected to a real hotel, payment system or kitchen.
 - There is no guest-facing web or mobile application.
-- The R5 combined request retrieves information from both specialists; it does not arrange breakfast or schedule checkout.
 
-## 13. Future improvements
 
-- Store guest, booking and approval information in a database.
-- Save approval requests so they remain available after a restart.
-- Add a web or mobile chat interface for guests.
-- Connect to real hotel and kitchen systems.
-- Add production authentication, logging and monitoring.
+
 

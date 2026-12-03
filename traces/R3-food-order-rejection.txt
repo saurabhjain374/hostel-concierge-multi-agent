@@ -1,4 +1,3 @@
-
 R3 - FOOD ORDER REJECTION
 =========================
 
@@ -11,13 +10,24 @@ Item: Veg Sandwich
 Quantity: 1
 Total: INR 120
 
+Agent Routing:
+- Kitchen Specialist handles the food order request.
+- Booking Specialist is not involved.
+- Orchestrator handles the guest's rejection decision.
+
 STEP 1: GUEST REQUESTS FOOD ORDER
+
+AGENT ROUTING:
+Kitchen Specialist: Handling food order request.
 
 FOOD ORDER APPROVAL REQUIRED
 
 Your food order has been submitted for approval.
 
 STEP 2: GUEST REJECTS
+
+AGENT ROUTING:
+Orchestrator: Handling the pending approval decision.
 
 Guest Response: REJECT
 
@@ -27,8 +37,9 @@ Your food order has been rejected.
 No food order was placed.
 
 Verification:
-PASS - Food order approval request created.
+PASS - Kitchen Specialist created the food order approval request.
 PASS - Guest explicitly rejected the order.
+PASS - Orchestrator processed the rejection decision.
 PASS - Approval status updated to rejected.
 PASS - Execution status updated to cancelled.
 PASS - No food order action executed.

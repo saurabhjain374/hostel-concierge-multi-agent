@@ -1,4 +1,3 @@
-
 R2 - CHECKOUT APPROVAL CONFIRMATION
 ===================================
 
@@ -8,7 +7,15 @@ tests/test_checkout_approval.py
 Guest: Rahul
 Room: 101
 
+Agent Routing:
+- Booking Specialist handles the initial checkout request.
+- Orchestrator handles the guest's approval decision.
+- Kitchen Specialist is not involved.
+
 STEP 1: GUEST REQUESTS CHECKOUT
+
+AGENT ROUTING:
+Booking Specialist: Handling checkout request.
 
 CHECKOUT APPROVAL REQUIRED
 
@@ -21,6 +28,9 @@ Please reply APPROVE to approve this request or REJECT to reject it.
 
 STEP 2: GUEST APPROVES
 
+AGENT ROUTING:
+Orchestrator: Handling the pending approval decision.
+
 Guest Response: APPROVE
 
 CHECKOUT REQUEST UPDATE
@@ -31,8 +41,9 @@ The simulated checkout workflow is marked complete.
 Note: This demo simulates execution. It does not physically check you out of the hostel.
 
 Verification:
-PASS - Checkout approval request created.
+PASS - Booking Specialist created the checkout approval request.
 PASS - Guest explicitly approved the request.
+PASS - Orchestrator processed the approval decision.
 PASS - Approval status updated.
 PASS - Simulated checkout workflow completed.
 

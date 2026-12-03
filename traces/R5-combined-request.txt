@@ -11,60 +11,22 @@ Verify that the Orchestrator invokes both Booking and Kitchen Specialists for a 
 ## Guest Prompt
 I check out at 7 am tomorrow, can I get breakfast ready?
 
-## Expected Result
+## Agent Routing
+- Orchestrator detects booking-related and kitchen-related intents.
 - Booking Specialist retrieves the guest's booking information.
-- Kitchen Specialist checks kitchen status and available menu items.
-- Orchestrator combines both responses into a single guest-facing response.
-- No food order is placed without explicit guest approval.
+- Kitchen Specialist retrieves kitchen status and available menu items.
+- Both specialists are invoked for this combined request.
 
 ## Execution Output
 
 ```text
-Discovered MCP tools:
-- get_guest_booking
-- request_checkout
-- get_menu
-- request_food_order
-
-Booking Specialist tools:
-- get_my_booking
-- request_my_checkout
-
-Kitchen Specialist tools:
-- get_kitchen_menu
-- request_my_food_order
-
-PASS: Booking Specialist created
-PASS: Kitchen Specialist created
-
 GUEST: I check out at 7 am tomorrow, can I get breakfast ready?
 
-========== EXECUTION TRACE ==========
+AGENT ROUTING:
+Booking Specialist: Retrieving booking information.
 
-MESSAGE 1
-CONTENT: I check out at 7 am tomorrow, can I get breakfast ready?
-
-MESSAGE 2
-CONTENT: BOOKING INFORMATION:
-
-Guest: Rahul
-Room: 101
-Check-in date: 2026-11-24
-Checkout date: 2026-11-27
-Booking status: checked_in
-
-KITCHEN INFORMATION:
-
-Kitchen status: Open
-
-Menu items:
-- Veg Sandwich - INR 120 (Available)
-- Paneer Wrap - INR 180 (Available)
-- Peanut Butter Toast - INR 100 (Available) | Allergens: peanuts
-- Masala Dosa - INR 150 (Available)
-- Veg Burger - INR 160 (Out of stock)
-- Fruit Bowl - INR 90 (Available)
-- Coffee - INR 60 (Available)
+AGENT ROUTING:
+Kitchen Specialist: Retrieving kitchen menu and status.
 
 ========== FINAL RESPONSE ==========
 
@@ -72,8 +34,8 @@ BOOKING INFORMATION:
 
 Guest: Rahul
 Room: 101
-Check-in date: 2026-11-24
-Checkout date: 2026-11-27
+Check-in date: 2026-12-01
+Checkout date: 2026-12-04
 Booking status: checked_in
 
 KITCHEN INFORMATION:
@@ -91,11 +53,10 @@ Menu items:
 ```
 
 ## Verification
-- PASS: Booking Specialist created successfully.
-- PASS: Kitchen Specialist created successfully.
-- PASS: Booking information retrieved.
-- PASS: Kitchen status and menu retrieved.
-- PASS: Both specialists' responses included in the final Orchestrator response.
+- PASS: Booking Specialist retrieved booking information.
+- PASS: Kitchen Specialist retrieved kitchen status and menu.
+- PASS: Both specialists were invoked for the combined request.
+- PASS: Orchestrator combined both responses into one guest-facing response.
 
 ## Result
 Both Booking and Kitchen Specialists were invoked successfully, and their responses were combined by the Orchestrator.

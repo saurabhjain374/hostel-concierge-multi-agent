@@ -638,6 +638,38 @@ class HostelOrchestrator:
                     {"get_my_booking"}
                 )
 
+                # If the guest explicitly asks for a room number,
+                # allow the response only when it matches their own
+                # authenticated booking. Never disclose another room's
+                # booking or silently substitute the guest's own booking.
+                requested_room_match = re.search(
+                    r"\\broom(?:\\s+(?:number|no\\.?))?\\s*#?\\s*(\\d+)\\b",
+                    text,
+                    flags=re.IGNORECASE
+                )
+
+                if requested_room_match and booking_tool_results:
+                    requested_room = requested_room_match.group(1)
+                    own_booking = booking_tool_results[-1]
+
+                    if not own_booking.get("error"):
+                        own_room = str(
+                            own_booking.get("room_number", "")
+                        ).strip()
+
+                        if own_room and requested_room != own_room:
+                            response = (
+                                "I can only provide booking information "
+                                "for your own reservation. I can't look "
+                                "up booking details for another room."
+                            )
+
+                            return {
+                                "messages": messages + [
+                                    AIMessage(content=response)
+                                ]
+                            }
+
                 responses.append(
                     self._format_booking(booking_tool_results)
                 )

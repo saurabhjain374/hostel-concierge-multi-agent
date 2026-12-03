@@ -1,4 +1,3 @@
-
 R2 - CHECKOUT REJECTION
 =======================
 
@@ -8,13 +7,24 @@ tests/test_checkout_approval.py
 Guest: Rahul
 Room: 101
 
+Agent Routing:
+- Booking Specialist handles the initial checkout request.
+- Orchestrator handles the guest's rejection decision.
+- Kitchen Specialist is not involved.
+
 STEP 1: GUEST REQUESTS CHECKOUT
+
+AGENT ROUTING:
+Booking Specialist: Handling checkout request.
 
 CHECKOUT APPROVAL REQUIRED
 
 Your checkout request has been submitted for approval.
 
 STEP 2: GUEST REJECTS
+
+AGENT ROUTING:
+Orchestrator: Handling the pending approval decision.
 
 Guest Response: REJECT
 
@@ -24,8 +34,9 @@ Your checkout request has been rejected.
 No checkout action was executed.
 
 Verification:
-PASS - Checkout approval request created.
+PASS - Booking Specialist created the checkout approval request.
 PASS - Guest explicitly rejected the request.
+PASS - Orchestrator processed the rejection decision.
 PASS - Approval status updated to rejected.
 PASS - Execution status updated to cancelled.
 PASS - No checkout action executed.

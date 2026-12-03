@@ -169,10 +169,6 @@ async def create_specialist_agents(guest_id: str):
 
     all_tools = await client.get_tools()
 
-    print("\nDiscovered MCP tools:")
-    for mcp_tool in all_tools:
-        print(f"- {mcp_tool.name}")
-
     tool_map = {
         mcp_tool.name: mcp_tool
         for mcp_tool in all_tools
@@ -209,14 +205,6 @@ async def create_specialist_agents(guest_id: str):
         guest_id,
         tool_map
     )
-
-    print("\nBooking Specialist tools:")
-    for specialist_tool in booking_tools:
-        print(f"- {specialist_tool.name}")
-
-    print("\nKitchen Specialist tools:")
-    for specialist_tool in kitchen_tools:
-        print(f"- {specialist_tool.name}")
 
     # -------------------------------------------------
     # 4. LLM configuration
@@ -300,9 +288,6 @@ async def create_specialist_agents(guest_id: str):
         )
     )
 
-
-    print("\nPASS: Booking Specialist created")
-    print("PASS: Kitchen Specialist created")
 
     return (
     booking_agent,

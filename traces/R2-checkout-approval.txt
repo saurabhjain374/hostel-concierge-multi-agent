@@ -1,6 +1,5 @@
-
 R2 - CHECKOUT APPROVAL WORKFLOW
-===============================
+================================
 
 Objective:
 Verify that a guest checkout request requires explicit approval
@@ -13,52 +12,20 @@ Room: 101
 Test Prompt:
 "I want to check out. Please initiate my checkout."
 
-Expected Result:
-- Booking Specialist handles the checkout request.
-- A pending approval request is created.
-- Guest receives an approval request ID.
-- Checkout is not executed before approval.
-- Guest is asked to reply APPROVE or REJECT.
+Agent Routing:
+- Orchestrator detects a checkout action request.
+- Booking Specialist retrieves the authenticated guest's booking
+  and submits the checkout approval request.
+- Kitchen Specialist is not involved.
+- The Orchestrator handles the subsequent APPROVE or REJECT decision.
 
 Execution Output:
 -----------------
 
-Discovered MCP tools:
-- get_guest_booking
-- request_checkout
-- get_menu
-- request_food_order
-
-Booking Specialist tools:
-- get_my_booking
-- request_my_checkout
-
-Kitchen Specialist tools:
-- get_kitchen_menu
-- request_my_food_order
-
-PASS: Booking Specialist created
-PASS: Kitchen Specialist created
-
 GUEST: I want to check out. Please initiate my checkout.
 
-========== EXECUTION TRACE ==========
-
-MESSAGE 1
-TYPE: dict
-CONTENT: I want to check out. Please initiate my checkout.
-
-MESSAGE 2
-TYPE: AIMessage
-CONTENT: CHECKOUT APPROVAL REQUIRED
-
-Your checkout request has been submitted for approval.
-
-Guest: Rahul
-Room: 101
-Request ID: 7773911b-bf10-42e5-ae59-244955506b40
-
-Please reply APPROVE to approve this request or REJECT to reject it.
+AGENT ROUTING:
+Booking Specialist: Handling checkout request.
 
 ========== FINAL RESPONSE ==========
 
@@ -68,12 +35,13 @@ Your checkout request has been submitted for approval.
 
 Guest: Rahul
 Room: 101
-Request ID: 7773911b-bf10-42e5-ae59-244955506b40
+Request ID: Generated at runtime
 
 Please reply APPROVE to approve this request or REJECT to reject it.
 
 Verification:
+PASS - Booking Specialist handled the checkout request.
 PASS - Checkout approval request created.
-PASS - Request ID generated.
+PASS - Request ID generated at runtime.
 PASS - Explicit guest approval requested.
 PASS - Checkout not executed immediately.

@@ -8,6 +8,8 @@ The system has one guest-facing **Orchestrator** and two specialist agents:
 - **Booking Specialist:** booking details and checkout requests.
 - **Kitchen Specialist:** kitchen status, menu details and food orders.
 
+This is an assignment prototype. It uses sample data and simulated actions; it is not connected to a live hostel.
+
 ## 1. Why an Orchestrator with two specialists instead of one agent?
 
 The Orchestrator is the only agent that talks to the guest. It understands the request and sends each part to the right specialist. Booking and Kitchen have different responsibilities and different tools, so keeping them separate makes the system easier to understand, test and maintain.
@@ -20,7 +22,9 @@ The Orchestrator is the only agent that talks to the guest. It understands the r
 
 A system prompt gives the AI instructions, but it is not a security control. A model can misunderstand or ignore an instruction. Important rules must be checked by application code.
 
-**Approval:** Checkout and food-order tools return a request with the status **pending_approval** instead of completing the action. The Orchestrator stores it using **ApprovalManager** in **src/approval/__init__.py** and asks the guest to reply **APPROVE** or **REJECT**. The approval manager checks that the request exists, belongs to the guest making the decision and is still pending. It prevents another guest from deciding the request and prevents a second decision. Rejection cancels the request. Approval marks the demo workflow as simulated complete; it does not physically check out a guest or prepare food.
+**Approval:** Checkout and food-order tools create a request with the status **pending_approval** instead of completing the action. The Orchestrator stores it using **ApprovalManager** in **src/approval/__init__.py** and asks the guest to reply **APPROVE** or **REJECT**. In the interactive test scripts, the guest enters **A** or **R**; the script sends the corresponding decision to the Orchestrator.
+
+The approval manager checks that the request exists, belongs to the guest making the decision and is still pending. It prevents another guest from deciding the request and prevents a second decision. Rejection cancels the request. Approval marks the demo workflow as **simulated_completed**; it does not physically check out a guest or prepare or deliver food.
 
 **Tool access:** **create_specialist_toolsets()** in **src/agents/specialists.py** creates separate tool lists:
 - Booking: **get_my_booking**, **request_my_checkout**.
@@ -30,7 +34,7 @@ Each specialist is created with only its own tools. The application also supplie
 
 ## 3. How did I test each hard case?
 
-I created tests for the main risks and edge cases:
+I created scenario and unit tests for the main risks and edge cases:
 
 | Hard case | Test modules |
 |---|---|
@@ -38,15 +42,66 @@ I created tests for the main risks and edge cases:
 | The fifth tool call is blocked, counters are separate and reset for a new invocation | **test_tool_call_limit.py** |
 | A guest cannot access another guest's booking or room | **test_guest_isolation.py**, **test_r6_cross_room.py** |
 | A guest cannot approve another guest's request; unknown and duplicate decisions are rejected | **test_approval.py** |
-| Checkout and food orders need approval; rejection does not complete the action | **test_checkout_approval.py**, **test_checkout_rejection.py**, **test_food_order_approval.py**, **test_approval.py** |
+| Checkout and food orders require approval; approval and rejection outcomes are checked | **test_checkout_approval.py**, **test_food_order_approval.py**, **test_approval.py** |
 | Checked-out and not-yet-arrived guests cannot make restricted requests | **test_checked_out_guest.py**, **test_not_arrived_guest.py** |
 | Conversation history and follow-up questions work | **test_conversation_memory.py**, **test_contextual_followup.py**, **test_r4_kitchen_memory.py** |
 | One request can need both specialists | **test_r5_combined_request.py** |
 | Unclear and unsupported requests are handled safely | **test_ambiguous_requests.py**, **test_out_of_scope.py**, **test_r7_out_of_scope.py** |
 | MCP client, tools and sample data work | **test_mcp_client.py**, **test_mcp_tools.py**, **test_mock_data.py** |
 
-**Test results:** All 22 test modules passed when run individually. The command **python -m pytest -q** also passed with **5 tests passed**. There were no failed tests.
+### Interactive approval scenarios
 
-## Known limitations
+The checkout and food-order test modules are interactive:
 
-The project uses sample JSON data. Approval information is kept in memory and is lost when the application stops. Checkout and food-order completion are simulated. The project has no live hotel connection or guest-facing web application.
+1. The guest submits a checkout or food-order request.
+2. The system creates a pending approval request.
+3. The test asks the user to enter **A** or **R**.
+4. **A** sends an APPROVE decision and verifies the approval status and simulated completion.
+5. **R** sends a REJECT decision and verifies the rejected/cancelled state and that no action was executed.
+
+The combined checkout test covers both approval and rejection, so a separate **test_checkout_rejection.py** module is not required.
+
+### R4 – Kitchen conversation memory
+
+The guest first asks whether the kitchen is open, then follows up with a question about the menu. The test verifies that both turns are retained in the conversation history and that the Kitchen Specialist responds to the follow-up.
+
+### R5 – Combined Booking and Kitchen request
+
+The guest asks a question that needs booking information and kitchen information. The Orchestrator returns both sets of information in one conversation.
+
+**Scope limitation:** This scenario verifies specialist routing and combined information retrieval only. It does not create a breakfast order, schedule breakfast preparation or confirm a 7 AM checkout. The booking details come from static JSON test data, not a live reservation system.
+
+## 4. Test execution
+
+Run the interactive approval scenarios individually:
+
+```powershell
+python -m tests.test_checkout_approval
+python -m tests.test_food_order_approval
+```
+
+Enter **A** to test approval or **R** to test rejection.
+
+Run the kitchen memory and combined-request scenarios:
+
+```powershell
+python -m tests.test_r4_kitchen_memory
+python -m tests.test_r5_combined_request
+```
+
+Run the automated pytest tests:
+
+```powershell
+python -m pytest -q
+```
+
+The interactive scripts are manual demonstration scenarios; the pytest command runs the automated tests collected by pytest. Run the individual scenario modules when you want to capture their console output in the traces folder.
+
+## 5. Known limitations
+
+- The project uses sample JSON data; booking dates and guest details are not live.
+- Approval information is kept in memory and is lost when the application stops.
+- Checkout and food-order completion are simulated.
+- An approved food order is not physically prepared or delivered.
+- The combined R5 scenario does not schedule breakfast or confirm a checkout time.
+- The project has no live hotel connection or guest-facing web application.

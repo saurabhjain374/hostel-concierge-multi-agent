@@ -388,6 +388,10 @@ class HostelOrchestrator:
         # Handle pending approval before intent routing
         # -------------------------------------------------
 
+        if self.pending_approval_request_id:
+            print("\nAGENT ROUTING:")
+            print("Orchestrator: Handling the pending approval decision.")
+
         approval_response = self._handle_approval_decision(text)
 
         if approval_response is not None:
@@ -510,6 +514,12 @@ class HostelOrchestrator:
                     "Do not answer food or kitchen questions.\n\n"
                     f"Guest request: {guest_message}"
                 )
+
+            print("\nAGENT ROUTING:")
+            if checkout_action:
+                print("Booking Specialist: Handling checkout request.")
+            else:
+                print("Booking Specialist: Retrieving booking information.")
 
             try:
 
@@ -708,6 +718,12 @@ class HostelOrchestrator:
                     "or serving hours.\n\n"
                     f"Guest request: {guest_message}"
                 )
+
+            print("\nAGENT ROUTING:")
+            if food_order_request:
+                print("Kitchen Specialist: Handling food order request.")
+            else:
+                print("Kitchen Specialist: Retrieving kitchen menu and status.")
 
             try:
 

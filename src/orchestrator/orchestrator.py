@@ -643,7 +643,7 @@ class HostelOrchestrator:
                 # authenticated booking. Never disclose another room's
                 # booking or silently substitute the guest's own booking.
                 requested_room_match = re.search(
-                    r"\\broom(?:\\s+(?:number|no\\.?))?\\s*#?\\s*(\\d+)\\b",
+                    r"\broom(?:\s+(?:number|no\.?))?\s*#?\s*(\d+)\b",
                     text,
                     flags=re.IGNORECASE
                 )

@@ -46,6 +46,7 @@ async def main():
     print(conversation[-1].content)
 
     request = orchestrator.approval_manager.get_request(request_id)
+    assert request is not None, "Approval request not found."
 
     if choice == "A":
         assert request["approval_status"] == "approved"

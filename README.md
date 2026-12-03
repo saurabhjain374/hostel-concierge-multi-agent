@@ -292,6 +292,3 @@ Important source files:
 - Connect to real hotel and kitchen systems.
 - Add production authentication, logging and monitoring.
 
-## Repository
-
-https://github.com/saurabhjain374/hostel-concierge-multi-agent
